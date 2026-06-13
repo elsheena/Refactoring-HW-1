@@ -72,7 +72,7 @@ public sealed class CommandParser
             decimal? initial = null;
             if (tokens.Count >= 5)
             {
-                if (!TryParseFlexibleDecimal(tokens[4], out var value))
+                if (!DecimalParser.TryParseFlexibleDecimal(tokens[4], out var value))
                 {
                     throw new InvalidOperationException("Invalid initialBalance.");
                 }
@@ -114,7 +114,7 @@ public sealed class CommandParser
             throw new InvalidOperationException("Only add is supported for transactions.");
         }
 
-        if (!TryParseFlexibleDecimal(tokens[2], out var amount))
+        if (!DecimalParser.TryParseFlexibleDecimal(tokens[2], out var amount))
         {
             throw new InvalidOperationException("Invalid amount.");
         }
@@ -204,7 +204,7 @@ public sealed class CommandParser
         var action = tokens[1].ToLowerInvariant();
         if (action == "set")
         {
-            if (tokens.Count < 3 || !TryParseFlexibleDecimal(tokens[2], out var amount))
+            if (tokens.Count < 3 || !DecimalParser.TryParseFlexibleDecimal(tokens[2], out var amount))
             {
                 throw new InvalidOperationException("limit set requires amount.");
             }
@@ -256,15 +256,5 @@ public sealed class CommandParser
         }
 
         return new ReportDayCommand(date);
-    }
-
-    private static bool TryParseFlexibleDecimal(string raw, out decimal value)
-    {
-        var normalized = raw.Trim().Replace(',', '.');
-        return decimal.TryParse(
-            normalized,
-            NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,
-            CultureInfo.InvariantCulture,
-            out value);
     }
 }

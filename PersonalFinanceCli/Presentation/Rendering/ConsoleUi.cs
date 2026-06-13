@@ -703,7 +703,7 @@ public sealed class ConsoleUi
                 throw new WizardCancelledException();
             }
 
-            if (TryParseFlexibleDecimal(current, out var value))
+            if (DecimalParser.TryParseFlexibleDecimal(current, out var value))
             {
                 return value;
             }
@@ -734,7 +734,7 @@ public sealed class ConsoleUi
                 return null;
             }
 
-            if (TryParseFlexibleDecimal(current, out var value))
+            if (DecimalParser.TryParseFlexibleDecimal(current, out var value))
             {
                 return value;
             }
@@ -855,16 +855,6 @@ public sealed class ConsoleUi
         }
 
         return answer;
-    }
-
-    private static bool TryParseFlexibleDecimal(string raw, out decimal value)
-    {
-        var normalized = raw.Trim().Replace(',', '.');
-        return decimal.TryParse(
-            normalized,
-            NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,
-            CultureInfo.InvariantCulture,
-            out value);
     }
 
     private sealed class WizardCancelledException : Exception;
