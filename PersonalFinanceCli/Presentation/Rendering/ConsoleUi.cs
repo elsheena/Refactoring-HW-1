@@ -407,7 +407,7 @@ public sealed class ConsoleUi
             else if (raw.TrimEnd().EndsWith("%", StringComparison.Ordinal))
             {
                 var pctRaw = raw.Trim()[..^1];
-                if (!decimal.TryParse(pctRaw, out var percent))
+                if (!decimal.TryParse(pctRaw, CultureInfo.InvariantCulture, out var percent))
                 {
                     _console.WriteLine("Error: Invalid transfer amount.");
                     continue;
@@ -417,7 +417,7 @@ public sealed class ConsoleUi
             }
             else
             {
-                if (!decimal.TryParse(raw.Trim(), out var explicitAmount))
+                if (!decimal.TryParse(raw.Trim(), CultureInfo.InvariantCulture, out var explicitAmount))
                 {
                     _console.WriteLine("Error: Invalid transfer amount.");
                     continue;
@@ -640,7 +640,7 @@ public sealed class ConsoleUi
         foreach (var card in cards)
         {
             var marker = card.IsDefault ? " (default)" : string.Empty;
-            _console.WriteLine($"  {card.Id}: {card.Name}{marker} [{card.Currency}] {card.InitialBalance:F2}");
+            _console.WriteLine($"  {card.Id}: {card.Name}{marker} [{card.Currency}] {card.InitialBalance.ToString("F2", CultureInfo.InvariantCulture)}");
         }
     }
 
@@ -658,7 +658,7 @@ public sealed class ConsoleUi
         var currency = cards.FirstOrDefault(c => c.IsDefault)?.Currency
             ?? cards.FirstOrDefault()?.Currency
             ?? limit.Currency;
-        _console.WriteLine($"Limit: {limit.Amount:F2} {currency} ({today:yyyy-MM-dd})");
+        _console.WriteLine($"Limit: {limit.Amount.ToString("F2", CultureInfo.InvariantCulture)} {currency} ({today:yyyy-MM-dd})");
     }
 
     private string AskRequiredText(string? seed, string prompt)
