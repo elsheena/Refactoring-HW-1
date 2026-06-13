@@ -86,14 +86,14 @@ public sealed class ReportPrinter
         var limit = _limitRepository.GetByDate(date);
 
         _writer.WriteLine($"Date: {date:yyyy-MM-dd}");
-        _writer.WriteLine($"Income: {income:F2} {currency}");
-        _writer.WriteLine($"Expense: {expense:F2} {currency}");
+        _writer.WriteLine($"Income: {FormatMoney(income, currency)}");
+        _writer.WriteLine($"Expense: {FormatMoney(expense, currency)}");
         PrintLimitWithRoundPercent(expense, limit?.Amount, limit?.Currency ?? currency);
 
         _writer.WriteLine("By category:");
         foreach (var pair in byCategory.OrderBy(x => x.Key, StringComparer.Ordinal))
         {
-            _writer.WriteLine($"  {pair.Key}: {pair.Value:F2} {currency}");
+            _writer.WriteLine($"  {pair.Key}: {FormatMoney(pair.Value, currency)}");
         }
 
         _writer.WriteLine("Cards:");
@@ -109,7 +109,7 @@ public sealed class ReportPrinter
             }
 
             var defaultSuffix = card.IsDefault ? " (default)" : "";
-            _writer.WriteLine($"  {card.Name}{defaultSuffix}: {balance:F2} {card.Currency}");
+            _writer.WriteLine($"  {card.Name}{defaultSuffix}: {FormatMoney(balance, card.Currency)}");
         }
     }
 
@@ -124,7 +124,7 @@ public sealed class ReportPrinter
             }
 
             var percent = limit.Value == 0m ? 0 : (int)Math.Round((expense / limit.Value) * 100m, MidpointRounding.AwayFromZero);
-            _writer.WriteLine($"Limit: {limit.Value:F2} {currency} ({percent}%)");
+            _writer.WriteLine($"Limit: {FormatMoney(limit.Value, currency)} ({percent}%)");
             return;
         }
 
@@ -160,7 +160,7 @@ public sealed class ReportPrinter
             }
 
             var percent = limit.Value == 0m ? 0 : (int)Math.Round((expense / limit.Value) * 100m, MidpointRounding.AwayFromZero);
-            _writer.WriteLine($"Limit: {limit.Value:F2} {currency} ({percent}%)");
+            _writer.WriteLine($"Limit: {FormatMoney(limit.Value, currency)} ({percent}%)");
             return;
         }
 
