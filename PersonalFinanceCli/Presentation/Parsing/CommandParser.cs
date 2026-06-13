@@ -1,4 +1,5 @@
 using PersonalFinanceCli.Domain.ValueObjects;
+using PersonalFinanceCli.Domain.Services;
 using System.Globalization;
 using System.Text.RegularExpressions;
 
@@ -152,7 +153,7 @@ public sealed class CommandParser
                     throw new InvalidOperationException("Invalid --card value.");
                 }
 
-                var parsedCardId = ResolveCardFromArgs(tokens[i]);
+                var parsedCardId = CardIdMapper.ResolveCardId(tokens[i]);
                 if (!parsedCardId.HasValue)
                 {
                     throw new InvalidOperationException("Invalid --card value.");
@@ -191,24 +192,7 @@ public sealed class CommandParser
         return (cardId, date, note);
     }
 
-    public static int? ResolveCardFromArgs(string raw)
-    {
-        if (int.TryParse(raw, out var numericId))
-        {
-            return numericId;
-        }
 
-        if (Regex.IsMatch(raw, "^[0-9a-fA-F-]{36}$") && Guid.TryParse(raw, out var parsedGuid))
-        {
-            var tail = parsedGuid.ToString("N")[20..];
-            if (int.TryParse(tail, out var fromGuid))
-            {
-                return fromGuid;
-            }
-        }
-
-        return null;
-    }
 
     private static ParsedCommand ParseLimit(IReadOnlyList<string> tokens)
     {

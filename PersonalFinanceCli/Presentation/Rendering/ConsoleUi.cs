@@ -796,18 +796,10 @@ public sealed class ConsoleUi
                 return null;
             }
 
-            if (int.TryParse(current.Trim(), out var parsed))
+            var resolvedCardId = CardIdMapper.ResolveCardId(current.Trim());
+            if (resolvedCardId.HasValue)
             {
-                return parsed;
-            }
-
-            if (Regex.IsMatch(current, "^[0-9a-fA-F-]{36}$") && Guid.TryParse(current, out var guid))
-            {
-                var tail = guid.ToString("N")[20..];
-                if (int.TryParse(tail, out var fromGuid))
-                {
-                    return fromGuid;
-                }
+                return resolvedCardId.Value;
             }
 
             var cards = _cardRepository.GetAll();
