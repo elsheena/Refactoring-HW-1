@@ -93,14 +93,3 @@ public sealed class DailyReportService
         return new DailyReport(date, currency, income, expense, categoryTotals, balances, limit);
     }
 }
-
-public sealed record DailyReport(
-    DateOnly Date,
-    Currency Currency,
-    decimal Income,
-    decimal Expense,
-    IReadOnlyDictionary<string, decimal> CategoryExpenses,
-    IReadOnlyList<CardBalanceLine> Cards,
-    DailyLimit? Limit);
-
-public sealed record CardBalanceLine(int CardId, string CardName, bool IsDefault, decimal Balance, Currency Currency);
