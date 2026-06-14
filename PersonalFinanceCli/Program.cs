@@ -31,7 +31,7 @@ public static class Program
         var setDailyLimitHandler = new SetDailyLimitHandler(limitRepository, cardRepository, clock);
         var dailyReportService = new DailyReportService(cardRepository, transactionRepository, limitRepository);
         var cushionService = new CushionService(cardRepository);
-        var reportPrinter = new ReportPrinter(console.Out, cardRepository, transactionRepository, limitRepository);
+        var reportPrinter = new ReportPrinter(console.Out, dailyReportService);
 
         var ui = new ConsoleUi(
             parser,
