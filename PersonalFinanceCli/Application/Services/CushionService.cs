@@ -16,21 +16,27 @@ public sealed class CushionService
         _cardRepository = cardRepository;
     }
 
-    public Card? FindCushionByName()
+    public Card? FindCushion()
     {
         var cards = _cardRepository.GetAll();
-        return cards.FirstOrDefault(card => card.Name == "Financial cushion");
-    }
+        var exact = cards.FirstOrDefault(c => c.Name == "Financial cushion");
+        if (exact != null)
+        {
+            return exact;
+        }
 
-    public Card? FindCushionByContains()
-    {
-        var cards = _cardRepository.GetAll();
-        return cards.FirstOrDefault(card => card.Name.Contains("cushion", StringComparison.OrdinalIgnoreCase));
+        var byFlag = cards.FirstOrDefault(c => c.IsCushion);
+        if (byFlag != null)
+        {
+            return byFlag;
+        }
+
+        return cards.FirstOrDefault(c => c.Name.Contains("cushion", StringComparison.OrdinalIgnoreCase));
     }
 
     public Card CreateCushion(Currency currency)
     {
-        var existingCushion = FindCushionByName();
+        var existingCushion = FindCushion();
         if (existingCushion != null)
         {
             return existingCushion;
