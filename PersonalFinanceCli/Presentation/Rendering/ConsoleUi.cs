@@ -210,14 +210,11 @@ public sealed class ConsoleUi
         return false;
     }
 
-    private void HandleCardAddWizard(IReadOnlyList<string> tokens)
+    private void RunWizard(Action wizardAction)
     {
         try
         {
-            var name = _prompter.AskRequiredText(tokens.Count >= 3 ? tokens[2] : null, "Card name?");
-            var currency = _prompter.AskCurrency(tokens.Count >= 4 ? tokens[3] : null);
-            var initialBalance = _prompter.AskOptionalDecimal(tokens.Count >= 5 ? tokens[4] : null, "Initial balance? (enter = 0)");
-            ExecuteParsedCommand(new CardAddCommand(name, currency, initialBalance));
+            wizardAction();
         }
         catch (WizardCancelledException)
         {
@@ -230,9 +227,20 @@ public sealed class ConsoleUi
         }
     }
 
+    private void HandleCardAddWizard(IReadOnlyList<string> tokens)
+    {
+        RunWizard(() =>
+        {
+            var name = _prompter.AskRequiredText(tokens.Count >= 3 ? tokens[2] : null, "Card name?");
+            var currency = _prompter.AskCurrency(tokens.Count >= 4 ? tokens[3] : null);
+            var initialBalance = _prompter.AskOptionalDecimal(tokens.Count >= 5 ? tokens[4] : null, "Initial balance? (enter = 0)");
+            ExecuteParsedCommand(new CardAddCommand(name, currency, initialBalance));
+        });
+    }
+
     private void HandleExpenseAddWizard(IReadOnlyList<string> tokens)
     {
-        try
+        RunWizard(() =>
         {
             var amount = _prompter.AskRequiredDecimal(tokens.Count >= 3 ? tokens[2] : null, "Amount?");
 
@@ -260,21 +268,12 @@ public sealed class ConsoleUi
 
             var dailyReport = _dailyReportService.Generate(_clock.Today);
             _reportPrinter.Print(dailyReport);
-        }
-        catch (WizardCancelledException)
-        {
-            _console.WriteLine("Cancelled.");
-        }
-        catch (Exception ex)
-        {
-            _console.WriteLine($"Error: {ex.Message}");
-            _console.WriteLine("type help");
-        }
+        });
     }
 
     private void HandleIncomeAddWizard(IReadOnlyList<string> tokens)
     {
-        try
+        RunWizard(() =>
         {
             var amount = _prompter.AskRequiredDecimal(tokens.Count >= 3 ? tokens[2] : null, "Amount?");
 
@@ -305,34 +304,16 @@ public sealed class ConsoleUi
 
             var dailyReport = _dailyReportService.Generate(_clock.Today);
             _reportPrinter.Print(dailyReport);
-        }
-        catch (WizardCancelledException)
-        {
-            _console.WriteLine("Cancelled.");
-        }
-        catch (Exception ex)
-        {
-            _console.WriteLine($"Error: {ex.Message}");
-            _console.WriteLine("type help");
-        }
+        });
     }
 
     private void HandleLimitSetWizard(IReadOnlyList<string> tokens)
     {
-        try
+        RunWizard(() =>
         {
             var amount = _prompter.AskRequiredDecimal(tokens.Count >= 3 ? tokens[2] : null, "Daily limit amount?");
             ExecuteParsedCommand(new LimitSetCommand(amount));
-        }
-        catch (WizardCancelledException)
-        {
-            _console.WriteLine("Cancelled.");
-        }
-        catch (Exception ex)
-        {
-            _console.WriteLine($"Error: {ex.Message}");
-            _console.WriteLine("type help");
-        }
+        });
     }
 
     private void HandleOptionalCushionTransfer(decimal incomeAmount, string category, int sourceCardId, DateOnly? date)
