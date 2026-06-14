@@ -207,95 +207,7 @@ public sealed class ConsolePrompter
         }
     }
 
-    public bool AskYesNo(string prompt)
-    {
-        while (true)
-        {
-            _console.Write($"{prompt} ");
-            var raw = _console.ReadLine();
-            if (raw == null)
-            {
-                return false;
-            }
-
-            var value = raw.Trim();
-            if (value.Equals("y", StringComparison.OrdinalIgnoreCase) || value.Equals("yes", StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-
-            if (value.Equals("n", StringComparison.OrdinalIgnoreCase) || value.Equals("no", StringComparison.OrdinalIgnoreCase))
-            {
-                return false;
-            }
-
-            _console.WriteLine("Error: Please answer y/n.");
-        }
-    }
-
-    public bool AskYesNoDefaultYes(string prompt)
-    {
-        while (true)
-        {
-            _console.Write($"{prompt} ");
-            var raw = _console.ReadLine();
-            if (raw == null)
-            {
-                return false;
-            }
-
-            var value = raw.Trim();
-            if (value.Length == 0)
-            {
-                return true;
-            }
-
-            if (value.Equals("y", StringComparison.OrdinalIgnoreCase) || value.Equals("yes", StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-
-            if (value.Equals("n", StringComparison.OrdinalIgnoreCase) || value.Equals("no", StringComparison.OrdinalIgnoreCase))
-            {
-                return false;
-            }
-
-            _console.WriteLine("Error: Please answer y/n.");
-        }
-    }
-
-    public bool AskYesNoDefaultNo(string prompt)
-    {
-        while (true)
-        {
-            _console.Write($"{prompt} ");
-            var raw = _console.ReadLine();
-            if (raw == null)
-            {
-                return false;
-            }
-
-            var value = raw.Trim();
-            if (value.Length == 0)
-            {
-                return false;
-            }
-
-            if (value.Equals("y", StringComparison.OrdinalIgnoreCase) || value.Equals("yes", StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-
-            if (value.Equals("n", StringComparison.OrdinalIgnoreCase) || value.Equals("no", StringComparison.OrdinalIgnoreCase))
-            {
-                return false;
-            }
-
-            _console.WriteLine("Error: Please answer y/n.");
-        }
-    }
-
-    public bool AskYesNoWithCancel(string prompt, out bool canceled)
+    private bool AskYesNoCore(string prompt, bool? defaultOnEmpty, bool allowCancel, out bool canceled)
     {
         canceled = false;
         while (true)
@@ -308,15 +220,15 @@ public sealed class ConsolePrompter
             }
 
             var value = raw.Trim();
-            if (value.Equals("cancel", StringComparison.OrdinalIgnoreCase))
+            if (allowCancel && value.Equals("cancel", StringComparison.OrdinalIgnoreCase))
             {
                 canceled = true;
                 return false;
             }
 
-            if (value.Length == 0)
+            if (value.Length == 0 && defaultOnEmpty.HasValue)
             {
-                return false;
+                return defaultOnEmpty.Value;
             }
 
             if (value.Equals("y", StringComparison.OrdinalIgnoreCase) || value.Equals("yes", StringComparison.OrdinalIgnoreCase))
@@ -331,6 +243,26 @@ public sealed class ConsolePrompter
 
             _console.WriteLine("Error: Please answer y/n.");
         }
+    }
+
+    public bool AskYesNo(string prompt)
+    {
+        return AskYesNoCore(prompt, null, false, out _);
+    }
+
+    public bool AskYesNoDefaultYes(string prompt)
+    {
+        return AskYesNoCore(prompt, true, false, out _);
+    }
+
+    public bool AskYesNoDefaultNo(string prompt)
+    {
+        return AskYesNoCore(prompt, false, false, out _);
+    }
+
+    public bool AskYesNoWithCancel(string prompt, out bool canceled)
+    {
+        return AskYesNoCore(prompt, false, true, out canceled);
     }
 
     public decimal? AskTransferAmount(decimal incomeAmount, string category)
