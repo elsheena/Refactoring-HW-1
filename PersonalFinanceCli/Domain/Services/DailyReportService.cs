@@ -23,9 +23,7 @@ public sealed class DailyReportService
     public DailyReport Generate(DateOnly date)
     {
         var cards = _cardRepository.GetAll();
-        var currency = cards.FirstOrDefault(c => c.IsDefault)?.Currency
-            ?? cards.FirstOrDefault()?.Currency
-            ?? Currency.RUB;
+        var currency = _cardRepository.GetDefaultCurrency();
 
         var cardIds = cards.Where(c => c.Currency == currency).Select(c => c.Id).ToHashSet();
         var allTransactions = _transactionRepository.GetAll();

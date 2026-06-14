@@ -479,9 +479,7 @@ public sealed class ConsoleUi
         }
 
         var cards = _cardRepository.GetAll();
-        var currency = cards.FirstOrDefault(c => c.IsDefault)?.Currency
-            ?? cards.FirstOrDefault()?.Currency
-            ?? limit.Currency;
+        var currency = _cardRepository.GetDefaultCurrency(limit.Currency);
         _console.WriteLine($"Limit: {limit.Amount.ToString("F2", CultureInfo.InvariantCulture)} {currency} ({today:yyyy-MM-dd})");
     }
 }
