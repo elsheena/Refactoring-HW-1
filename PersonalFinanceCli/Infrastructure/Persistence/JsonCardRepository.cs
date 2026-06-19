@@ -1,5 +1,7 @@
 using PersonalFinanceCli.Application.Repositories;
 using PersonalFinanceCli.Domain.Entities;
+using PersonalFinanceCli.Domain.Services;
+using PersonalFinanceCli.Domain.ValueObjects;
 
 namespace PersonalFinanceCli.Infrastructure.Persistence;
 
@@ -35,13 +37,21 @@ public sealed class JsonCardRepository : ICardRepository
             return null;
         }
 
-        var id = GuidToCardId(data.DefaultCardId.Value);
+        var id = CardIdMapper.ToCardId(data.DefaultCardId.Value);
         return data.Cards.FirstOrDefault(c => c.Id == id);
     }
 
     public Card? GetFirst()
     {
         return _store.Load().Cards.OrderBy(c => c.Id).FirstOrDefault();
+    }
+
+    public Currency GetDefaultCurrency(Currency fallback = Currency.RUB)
+    {
+        var cards = GetAll();
+        return cards.FirstOrDefault(c => c.IsDefault)?.Currency
+            ?? cards.FirstOrDefault()?.Currency
+            ?? fallback;
     }
 
     public Card Add(Card card)
@@ -51,7 +61,7 @@ public sealed class JsonCardRepository : ICardRepository
         if (data.Cards.Count == 0)
         {
             card.IsDefault = true;
-            data.DefaultCardId = CardIdToGuid(card.Id);
+            data.DefaultCardId = CardIdMapper.ToGuid(card.Id);
         }
 
         data.Cards.Add(card);
@@ -67,21 +77,8 @@ public sealed class JsonCardRepository : ICardRepository
             card.IsDefault = card.Id == cardId;
         }
 
-        data.DefaultCardId = CardIdToGuid(cardId);
+        data.DefaultCardId = CardIdMapper.ToGuid(cardId);
 
         _store.Save(data);
-    }
-
-    private static Guid CardIdToGuid(int cardId)
-    {
-        var raw = cardId.ToString("D12");
-        return Guid.Parse($"00000000-0000-0000-0000-{raw}");
-    }
-
-    private static int GuidToCardId(Guid guid)
-    {
-        var raw = guid.ToString("N");
-        var tail = raw.Substring(raw.Length - 12, 12);
-        return int.TryParse(tail, out var result) ? result : -1;
     }
 }

@@ -42,7 +42,7 @@ internal sealed class TestAppContext : IDisposable
         var setDailyLimitHandler = new SetDailyLimitHandler(LimitRepository, CardRepository, Clock);
         var dailyReportService = new DailyReportService(CardRepository, TransactionRepository, LimitRepository);
         var cushionService = new CushionService(CardRepository);
-        var reportPrinter = new ReportPrinter(Console.Out, CardRepository, TransactionRepository, LimitRepository);
+        var reportPrinter = new ReportPrinter(Console.Out, dailyReportService);
 
         Ui = new ConsoleUi(
             parser,

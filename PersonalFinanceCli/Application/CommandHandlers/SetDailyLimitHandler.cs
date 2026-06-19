@@ -29,9 +29,7 @@ public sealed class SetDailyLimitHandler
             throw new InvalidOperationException("Cannot set limit without cards.");
         }
 
-        var currency = _cardRepository.GetDefault()?.Currency
-            ?? _cardRepository.GetFirst()?.Currency
-            ?? cards[0].Currency;
+        var currency = _cardRepository.GetDefaultCurrency();
 
         _limitRepository.Upsert(_clock.Today, amount, currency);
     }
