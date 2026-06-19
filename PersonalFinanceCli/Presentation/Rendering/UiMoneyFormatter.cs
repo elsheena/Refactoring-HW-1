@@ -6,9 +6,9 @@ public static class UiMoneyFormatter
     {
         if (amount == Math.Truncate(amount))
         {
-            return amount.ToString("F0");
+            return amount.ToString("F0", System.Globalization.CultureInfo.InvariantCulture);
         }
 
-        return amount.ToString("F2");
+        return amount.ToString("F2", System.Globalization.CultureInfo.InvariantCulture);
     }
 }
